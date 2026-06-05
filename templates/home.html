@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartRent Hub</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        *{
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body{
+            background:#f5f7fb;
+        }
+
+        /* Navbar */
+
+        .navbar{
+            background:#111827;
+        }
+
+        .navbar-brand{
+            font-size:30px;
+            font-weight:700;
+        }
+
+        .nav-link{
+            color:white !important;
+            margin-left:10px;
+            transition:0.3s;
+        }
+
+        .nav-link:hover{
+            color:#38bdf8 !important;
+        }
+
+        .welcome-user{
+            color:#facc15 !important;
+            font-weight:600;
+        }
+
+        /* Hero */
+
+        .hero{
+            background:linear-gradient(to right,#0f172a,#1e293b);
+            color:white;
+            padding:120px 20px;
+            text-align:center;
+        }
+
+        .hero h1{
+            font-size:65px;
+            font-weight:700;
+        }
+
+        .hero p{
+            font-size:22px;
+            margin-top:20px;
+        }
+
+        /* Search */
+
+        .search-box{
+            max-width:700px;
+            margin:auto;
+            margin-top:40px;
+        }
+
+        /* Stats */
+
+       .stats-card{
+    border:none;
+    border-radius:20px;
+    background:white;
+    padding:20px;
+}
+
+        /* Cards */
+
+        .section-title{
+            font-size:45px;
+            font-weight:700;
+        }
+
+        .card{
+    border:none;
+    border-radius:20px;
+    overflow:hidden;
+    transition:0.3s;
+    background:white;
+}
+
+.card:hover{
+    transform:translateY(-10px);
+}
+
+/* Only listing cards */
+.listing-card{
+    min-height:520px;
+}
+
+        .card img{
+            height:240px;
+            object-fit:cover;
+        }
+
+        .price{
+            color:#2563eb;
+            font-weight:700;
+        }
+        
+
+        footer{
+            background:#111827;
+            color:white;
+            padding:25px;
+            margin-top:80px;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<!-- Navbar -->
+
+<nav class="navbar navbar-expand-lg navbar-dark shadow">
+
+    <div class="container">
+
+        <a class="navbar-brand" href="/">
+            SmartRent Hub 🚀
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+
+            <ul class="navbar-nav ms-auto align-items-center">
+
+                <li class="nav-item">
+                    <a class="nav-link active" href="/">
+                        Home
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/add">
+                        Add Listing
+                    </a>
+                </li>
+
+                {% if user.is_authenticated %}
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/favorites">
+                        ❤️ Favorites
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/owner-requests/">
+                        📦 Rental Requests
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/my-requests/">
+                        📋 My Requests
+                    </a>
+                </li>
+
+                {% if user.is_superuser %}
+
+                <li class="nav-item">
+                    <a class="nav-link text-warning fw-bold"
+                       href="/admin/">
+                        👑 Admin Panel
+                    </a>
+                </li>
+
+                {% endif %}
+
+                <li class="nav-item">
+
+                    <span class="nav-link welcome-user">
+
+                        {% if user.is_superuser %}
+
+                        👑 Admin - {{ user.username }}
+
+                        {% else %}
+
+                        👋 {{ user.username }}
+
+                        {% endif %}
+
+                    </span>
+
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/logout/">
+                        Logout
+                    </a>
+                </li>
+
+                {% else %}
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/login/">
+                        Login
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/register/">
+                        Register
+                    </a>
+                </li>
+
+                {% endif %}
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- Hero Section -->
+
+<section class="hero">
+
+    <div class="container">
+
+        <h1>
+            Rent Anything Anytime 🚀
+        </h1>
+
+        <p>
+            India's Smart Rental Marketplace Platform
+        </p>
+
+        <div class="search-box">
+
+            <form class="d-flex" method="GET">
+
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control form-control-lg"
+                    placeholder="Search laptops, bikes, rooms..."
+                    value="{{ request.GET.q }}"
+                >
+
+                <button class="btn btn-info btn-lg ms-2">
+                    Search
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% if user.is_superuser %}
+
+<!-- Stats -->
+
+<div class="container mt-5">
+
+    <div class="row text-center">
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card stats-card shadow p-4">
+
+                <h2>{{ items.count }}</h2>
+
+                <p class="mb-0">
+                    Total Listings
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card stats-card shadow p-4">
+
+                <h2 class="text-success">
+                    {{ available_count }}
+                </h2>
+
+                <p class="mb-0">
+                    Available Listings
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card stats-card shadow p-4">
+
+                <h2 class="text-danger">
+                    {{ rented_count }}
+                </h2>
+
+                <p class="mb-0">
+                    Rented Listings
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+<!-- Listings -->
+
+<div class="container py-5">
+
+    <h2 class="text-center section-title mb-5">
+        Latest Rental Listings
+    </h2>
+
+    <div class="row">
+
+        {% for item in items %}
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card listing-card shadow-lg h-100">
+
+                {% if item.image %}
+                <img src="{{ item.image.url }}"
+                     class="card-img-top">
+                {% endif %}
+
+                <div class="card-body d-flex flex-column">
+
+                    <h4 class="fw-bold">
+
+                        {{ item.title }}
+
+                    </h4>
+
+                    <p class="text-muted">
+
+                        {{ item.description|truncatewords:18 }}
+
+                    </p>
+
+                    <h5 class="price">
+
+                        ₹ {{ item.price }}
+
+                    </h5>
+
+                    {% if item.status == 'Available' %}
+
+                    <span class="badge bg-success mb-2 fs-6">
+    ✅ Available
+</span>
+
+                    {% else %}
+
+                   <span class="badge bg-danger mb-2 fs-6">
+    ❌ Rented
+</span>
+
+                    {% endif %}
+
+                    <p>
+                        📍 {{ item.location }}
+                    </p>
+
+                    <p class="text-muted small">
+
+                        Uploaded by:
+
+                        <strong>
+
+                        {% if item.owner %}
+
+                            {{ item.owner.username }}
+
+                        {% else %}
+
+                            Admin
+
+                        {% endif %}
+
+                        </strong>
+
+                    </p>
+
+                    <div class="mt-auto">
+
+                        <a href="/details/{{ item.id }}/"
+                           class="btn btn-dark w-100">
+
+                            View Details
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="text-center">
+
+            <h4 class="text-muted">
+
+                No Listings Added Yet 😄
+
+            </h4>
+
+            <a href="/add/"
+               class="btn btn-primary mt-3">
+
+                Add First Listing
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<!-- Footer -->
+
+<footer class="text-center">
+
+    <h5>
+        SmartRent Hub 🚀
+    </h5>
+
+    <p class="mb-0">
+        © 2026 SmartRent Hub | Full Stack Django Final Year Project
+    </p>
+
+</footer>
+
+<!-- Bootstrap JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
